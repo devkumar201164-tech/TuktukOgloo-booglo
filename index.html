@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 • OGLOO BOOGLO by TUKTUK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            velvet: '#0b0812',
+            velvetLight: '#181124',
+            champagne: '#f5e6c8',
+            gold: '#e3b873',
+            rose: '#f3a6b8',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: #0b0812;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(227, 184, 115, 0.14), transparent 36%),
+        radial-gradient(circle at 84% 20%, rgba(243, 166, 184, 0.12), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(92, 55, 130, 0.22), transparent 55%),
+        linear-gradient(165deg, #0b0812 0%, #140d20 50%, #0b0812 100%);
+      color: #f5e6c8;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle film grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.04;
+      background-image: radial-gradient(#f5e6c8 0.6px, transparent 0.6px);
+      background-size: 18px 18px;
+    }
+
+    /* Full-screen star & firework canvas */
+    #starCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(24, 17, 36, 0.78), rgba(14, 10, 22, 0.72));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(227, 184, 115, 0.22);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(245, 230, 200, 0.12);
+    }
+
+    .gold-glow {
+      text-shadow: 0 0 28px rgba(227, 184, 115, 0.35), 0 0 60px rgba(243, 166, 184, 0.18);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .pulse-soft {
+      animation: pulseSoft 2.8s ease-in-out infinite;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0812;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(227, 184, 115, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-rose/30 selection:text-champagne">
+  <!-- Interactive Star & Firework Canvas Overlay -->
+  <canvas id="starCanvas" aria-hidden="true"></canvas>
+
+  <!-- Main Content -->
+  <div class="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pb-20">
+    <!-- Top Utility Bar -->
+    <header class="pt-6 pb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-velvetLight/70 px-3.5 py-1.5 text-[11px] sm:text-xs tracking-[0.2em] uppercase text-champagne/90">
+        <span class="h-1.5 w-1.5 rounded-full bg-rose pulse-soft"></span>
+        <span>Touch anywhere for stars</span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          id="soundToggleBtn"
+          type="button"
+          class="rounded-full border border-gold/30 bg-velvetLight/70 px-3.5 py-1.5 text-xs text-champagne/90 hover:border-gold/70 hover:bg-velvetLight transition cursor-pointer"
+          aria-pressed="false"
+        >
+          ♪ Chime: Off
+        </button>
+        <button
+          id="midnightPreviewBtn"
+          type="button"
+          class="rounded-full border border-rose/45 bg-gradient-to-r from-gold/20 to-rose/20 px-4 py-1.5 text-xs font-medium text-champagne hover:from-gold/35 hover:to-rose/35 transition cursor-pointer"
+        >
+          Preview Midnight
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="mt-6 sm:mt-10 text-center">
+      <p class="inline-block rounded-full border border-gold/25 bg-white/[0.03] px-4 py-1.5 text-[11px] sm:text-xs font-medium tracking-[0.24em] uppercase text-gold">
+        FOR OGLOO BOOGLO • FROM TUKTUK
+      </p>
+
+      <h1 class="mt-6 font-display text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight text-champagne gold-glow leading-[1.06]">
+        Happy New Year, <span class="italic text-rose">OGLOO BOOGLO</span>
+      </h1>
+
+      <p class="mt-4 text-sm sm:text-base tracking-[0.16em] uppercase text-champagne/70">
+        2027 — written with love by <span class="text-gold font-medium">TUKTUK</span>
+      </p>
+
+      <!-- Midnight Celebration Banner (Hidden until midnight or preview) -->
+      <div id="midnightBanner" class="hidden mt-6 mx-auto max-w-2xl rounded-2xl border border-rose/40 bg-gradient-to-r from-rose/15 via-gold/15 to-rose/15 px-5 py-4 text-center">
+        <p class="font-display text-2xl sm:text-3xl italic text-champagne">
+          ✨ 2027 Has Arrived! ✨
+        </p>
+        <p class="mt-1 text-sm text-champagne/85">
+          TUKTUK ki taraf se sabse pehle aur sabse khaas wish sirf OGLOO BOOGLO ke liye.
+        </p>
+      </div>
+
+      <!-- Real-Time Countdown -->
+      <div class="mt-9 sm:mt-11">
+        <p class="text-xs uppercase tracking-[0.24em] text-champagne/60 mb-4">
+          Countdown to January 1, 2027 • 00:00:00
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-3xl mx-auto">
+          <div class="glass-card rounded-2xl p-4 sm:p-6 float-slow" style="animation-delay: 0s;">
+            <div id="cd-days" class="font-display text-4xl sm:text-6xl font-semibold text-champagne tabular-nums">00</div>
+            <div class="mt-1 text-[11px] sm:text-xs uppercase tracking-[0.22em] text-gold/90">Days</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 sm:p-6 float-slow" style="animation-delay: 0.4s;">
+            <div id="cd-hours" class="font-display text-4xl sm:text-6xl font-semibold text-champagne tabular-nums">00</div>
+            <div class="mt-1 text-[11px] sm:text-xs uppercase tracking-[0.22em] text-gold/90">Hours</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 sm:p-6 float-slow" style="animation-delay: 0.8s;">
+            <div id="cd-minutes" class="font-display text-4xl sm:text-6xl font-semibold text-champagne tabular-nums">00</div>
+            <div class="mt-1 text-[11px] sm:text-xs uppercase tracking-[0.22em] text-gold/90">Minutes</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 sm:p-6 float-slow" style="animation-delay: 1.2s;">
+            <div id="cd-seconds" class="font-display text-4xl sm:text-6xl font-semibold text-rose tabular-nums">00</div>
+            <div class="mt-1 text-[11px] sm:text-xs uppercase tracking-[0.22em] text-rose/90">Seconds</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hinglish Notes Carousel & Cards -->
+    <section class="mt-16 sm:mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs uppercase tracking-[0.24em] text-gold">Dil Ki Baatein</p>
+          <h2 class="mt-1 font-display text-3xl sm:text-4xl font-semibold text-champagne">
+            Hinglish Notes for <span class="italic text-rose">OGLOO BOOGLO</span>
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="prevNoteBtn"
+            type="button"
+            class="h-10 w-10 rounded-full border border-gold/30 bg-velvetLight/80 text-champagne hover:border-gold hover:bg-gold/15 transition cursor-pointer"
+            aria-label="Previous note"
+          >
+            ←
+          </button>
+          <span id="noteCounter" class="text-xs tracking-widest text-champagne/70 px-2 tabular-nums">1 / 4</span>
+          <button
+            id="nextNoteBtn"
+            type="button"
+            class="h-10 w-10 rounded-full border border-gold/30 bg-velvetLight/80 text-champagne hover:border-gold hover:bg-gold/15 transition cursor-pointer"
+            aria-label="Next note"
+          >
+            →
+          </button>
+        </div>
+      </div>
+
+      <!-- Featured Carousel Card -->
+      <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-rose/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-12 -bottom-12 h-40 w-40 rounded-full bg-gold/10 blur-2xl pointer-events-none"></div>
+        <p class="text-xs uppercase tracking-[0.22em] text-rose/90 mb-3">Featured Note</p>
+        <blockquote id="featuredNoteText" class="font-display italic text-2xl sm:text-4xl text-champagne leading-relaxed">
+          “Naya saal aaye ya jaaye, aapki muskaan hamesha meri sabse favourite cheez rahegi.”
+        </blockquote>
+        <div class="mt-6 flex items-center justify-between text-xs text-champagne/65">
+          <span>— TUKTUK</span>
+          <div id="noteDots" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- All 4 Cards Grid -->
+      <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <article class="glass-card rounded-2xl p-5 hover:border-gold/50 transition">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-gold">Note 01</span>
+          <p class="mt-2 font-display italic text-xl text-champagne/95">
+            “Naya saal aaye ya jaaye, aapki muskaan hamesha meri sabse favourite cheez rahegi.”
+          </p>
+        </article>
+        <article class="glass-card rounded-2xl p-5 hover:border-gold/50 transition">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-gold">Note 02</span>
+          <p class="mt-2 font-display italic text-xl text-champagne/95">
+            “Thoda shy zaroor hoon, par sach yeh hai ke aapko dekh kar din ban jaata hai.”
+          </p>
+        </article>
+        <article class="glass-card rounded-2xl p-5 hover:border-gold/50 transition">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-gold">Note 03</span>
+          <p class="mt-2 font-display italic text-xl text-champagne/95">
+            “2027 mein bas itni si dua hai — aap khush rahein, aur kabhi kabhi mujhe bhi yaad kar lein.”
+          </p>
+        </article>
+        <article class="glass-card rounded-2xl p-5 hover:border-gold/50 transition">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-gold">Note 04</span>
+          <p class="mt-2 font-display italic text-xl text-champagne/95">
+            “Aapki baatein aur woh chhoti si baatein... sab kuch bahut khaas lagta hai.”
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Playful Mini-Games & Tease Section -->
+    <section class="mt-16 sm:mt-20">
+      <div class="mb-6">
+        <p class="text-xs uppercase tracking-[0.24em] text-rose">Thoda Sa Tease</p>
+        <h2 class="mt-1 font-display text-3xl sm:text-4xl font-semibold text-champagne">
+          Playful Corner for <span class="italic text-gold">OGLOO BOOGLO</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Game 1: Catch the Starry Compliment -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-2xl font-semibold text-champagne">Catch the Starry Compliment</h3>
+              <span id="starScoreBadge" class="rounded-full bg-gold/15 border border-gold/35 px-3 py-0.5 text-xs text-gold tabular-nums">
+                0 / 10
+              </span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-champagne/70">
+              Tap drifting stars to unlock sweet-yet-cheeky Hinglish lines.
+            </p>
+
+            <!-- Interactive Star Arena -->
+            <div id="starArena" class="relative mt-4 h-52 w-full rounded-2xl border border-gold/25 bg-velvet/80 overflow-hidden select-none">
+              <div id="starArenaHint" class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                <p class="text-xs text-champagne/70 mb-3">Ready to catch 10 starry compliments?</p>
+                <button
+                  id="startStarGameBtn"
+                  type="button"
+                  class="rounded-full bg-gradient-to-r from-gold to-rose px-5 py-2 text-xs font-semibold text-velvet shadow-lg hover:opacity-95 transition cursor-pointer"
+                >
+                  Start Catching ★
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p id="starComplimentBox" class="mt-4 min-h-[3.25rem] rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5 text-xs sm:text-sm italic text-champagne/90">
+            “Tap a star to see what TUKTUK has to say...”
+          </p>
+        </div>
+
+        <!-- Game 2: Cheeky Tease Meter ("Not Allowed to Say No") -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.2em] text-rose">Cheeky Tease Meter</span>
+            <h3 class="mt-1 font-display text-2xl font-semibold text-champagne">
+              Kya OGLOO BOOGLO 2027 mein TUKTUK ko thoda zyada bhav dengi?
+            </h3>
+            <p class="mt-2 text-xs text-champagne/65">
+              Choose wisely — TUKTUK is watching (respectfully).
+            </p>
+
+            <div id="teaseArena" class="relative mt-5 h-44 w-full rounded-2xl border border-rose/25 bg-velvet/80 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden">
+              <button
+                id="yesBhavBtn"
+                type="button"
+                class="rounded-full bg-gradient-to-r from-rose to-gold px-6 py-2.5 text-sm font-semibold text-velvet shadow-lg hover:scale-105 transition cursor-pointer z-10"
+              >
+                Haan bilkul ✨
+              </button>
+              <button
+                id="noBhavBtn"
+                type="button"
+                class="rounded-full border border-champagne/30 bg-velvetLight px-5 py-2 text-xs font-medium text-champagne/80 transition-all duration-150 cursor-pointer"
+              >
+                Bilkul nahi
+              </button>
+            </div>
+          </div>
+
+          <p id="teaseMessageBox" class="mt-4 min-h-[3.25rem] rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5 text-xs sm:text-sm italic text-rose/95">
+            “Try pressing Bilkul nahi... agar himmat ho.”
+          </p>
+        </div>
+
+        <!-- Game 3: Secret Wish Envelope / Spin a Cheeky Dare -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.2em] text-gold">Secret Envelope</span>
+            <h3 class="mt-1 font-display text-2xl font-semibold text-champagne">
+              Spin a Cheeky 2027 Dare
+            </h3>
+            <p class="mt-1.5 text-xs sm:text-sm text-champagne/70">
+              Open the envelope for a harmless New Year assignment from TUKTUK.
+            </p>
+
+            <div class="mt-5 flex flex-col items-center justify-center rounded-2xl border border-gold/25 bg-velvet/80 p-6 text-center h-44">
+              <div id="envelopeIcon" class="text-5xl mb-3 transition-transform duration-300">✉️</div>
+              <button
+                id="spinDareBtn"
+                type="button"
+                class="rounded-full border border-gold/50 bg-gold/15 px-5 py-2 text-xs font-semibold tracking-wide text-champagne hover:bg-gold/25 transition cursor-pointer"
+              >
+                Open / Spin Dare
+              </button>
+            </div>
+          </div>
+
+          <p id="dareResultBox" class="mt-4 min-h-[3.25rem] rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5 text-xs sm:text-sm italic text-champagne/90">
+            “Tap above to reveal your 2027 dare...”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-16 pt-8 border-t border-gold/15 text-center text-xs sm:text-sm text-champagne/65">
+      Made with care &amp; a little tease by <span class="text-gold font-medium">TUKTUK</span> • Forever for <span class="text-rose font-medium">OGLOO BOOGLO</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // =========================================================
+      // 1. OPTIONAL GENTLE WEB AUDIO CHIME (USER-TRIGGERED)
+      // =========================================================
+      let audioEnabled = false;
+      let audioCtx = null;
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+
+      function playGentleChime() {
+        if (!audioEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+
+            const start = audioCtx.currentTime + idx * 0.14;
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.06, start + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.4);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 1.45);
+          });
+        } catch (err) {
+          // Ignore audio restrictions safely
+        }
+      }
+
+      soundToggleBtn.addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        soundToggleBtn.setAttribute('aria-pressed', String(audioEnabled));
+        soundToggleBtn.textContent = audioEnabled ? '♪ Chime: On' : '♪ Chime: Off';
+        if (audioEnabled) playGentleChime();
+      });
+
+      // =========================================================
+      // 2. INTERACTIVE STAR & SPARKLE CANVAS OVERLAY
+      // =========================================================
+      const canvas = document.getElementById('starCanvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let ambientStars = [];
+      let previewMidnight = false;
+      let fireworkTimer = 0;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initAmbientStars() {
+        const count = Math.min(70, Math.floor((window.innerWidth * window.innerHeight) / 18000));
+        ambientStars = Array.from({ length: count }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 1.6 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.02 + 0.008,
+          driftY: (Math.random() - 0.5) * 0.15,
+        }));
+      }
+
+      function spawnStarBurst(x, y, count = 18, isFirework = false) {
+        const palette = ['#f5e6c8', '#e3b873', '#f3a6b8', '#fff4dc'];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const speed = isFirework
+            ? Math.random() * 4.8 + 1.5
+            : Math.random() * 3.4 + 0.9;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isFirework ? 0.5 : 0.2),
+            size: Math.random() * (isFirework ? 3.2 : 2.6) + 1.2,
+            alpha: 1,
+            decay: Math.random() * 0.018 + 0.014,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            isStar: i % 3 === 0,
+            rotation: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.14,
+          });
+        }
+      }
+
+      function drawFourPointStar(x, y, radius, rotation, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? radius * 1.7 : radius * 0.45;
+          const a = (i * Math.PI) / 4;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animateCanvas() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        // Ambient floating dust
+        for (const s of ambientStars) {
+          s.phase += s.speed;
+          s.y += s.driftY;
+          if (s.y < -10) s.y = window.innerHeight + 10;
+          if (s.y > window.innerHeight + 10) s.y = -10;
+          const alpha = 0.2 + ((Math.sin(s.phase) + 1) / 2) * 0.45;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#f5e6c8';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Midnight fireworks when active/previewed
+        if (previewMidnight) {
+          fireworkTimer++;
+          if (fireworkTimer % 36 === 0) {
+            spawnStarBurst(
+              window.innerWidth * (0.18 + Math.random() * 0.64),
+              window.innerHeight * (0.16 + Math.random() * 0.36),
+              28,
+              true
+            );
+          }
+        }
+
+        // Burst particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045; // gentle gravity
+          p.vx *= 0.985;
+          p.rotation += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          if (p.isStar) {
+            drawFourPointStar(p.x, p.y, p.size, p.rotation, p.color, p.alpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        requestAnimationFrame(animateCanvas);
+      }
+
+      function handlePointerBurst(e) {
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        if (typeof clientX === 'number' && typeof clientY === 'number') {
+          spawnStarBurst(clientX, clientY, 16, false);
+        }
+      }
+
+      window.addEventListener('pointerdown', handlePointerBurst, { passive: true });
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initAmbientStars();
+      });
+
+      resizeCanvas();
+      initAmbientStars();
+      animateCanvas();
+
+      // =========================================================
+      // 3. REAL-TIME COUNTDOWN TO JAN 1, 2027 00:00:00
+      // =========================================================
+      const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+      const cdSeconds = document.getElementById('cd-seconds');
+      const midnightBanner = document.getElementById('midnightBanner');
+      const midnightPreviewBtn = document.getElementById('midnightPreviewBtn');
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = Math.max(0, targetDate - now);
+        const isMidnightReached = diff === 0 || previewMidnight;
+
+        midnightBanner.classList.toggle('hidden', !isMidnightReached);
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        cdDays.textContent = String(days).padStart(2, '0');
+        cdHours.textContent = String(hours).padStart(2, '0');
+        cdMinutes.textContent = String(minutes).padStart(2, '0');
+        cdSeconds.textContent = String(seconds).padStart(2, '0');
+      }
+
+      midnightPreviewBtn.addEventListener('click', () => {
+        previewMidnight = !previewMidnight;
+        midnightPreviewBtn.textContent = previewMidnight ? 'Exit Midnight Preview' : 'Preview Midnight';
+        updateCountdown();
+        if (previewMidnight) {
+          playGentleChime();
+          spawnStarBurst(window.innerWidth * 0.5, window.innerHeight * 0.32, 34, true);
+        }
+      });
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // =========================================================
+      // 4. HINGLISH NOTES CAROUSEL
+      // =========================================================
+      const hinglishNotes = [
+        '“Naya saal aaye ya jaaye, aapki muskaan hamesha meri sabse favourite cheez rahegi.”',
+        '“Thoda shy zaroor hoon, par sach yeh hai ke aapko dekh kar din ban jaata hai.”',
+        '“2027 mein bas itni si dua hai — aap khush rahein, aur kabhi kabhi mujhe bhi yaad kar lein.”',
+        '“Aapki baatein aur woh chhoti si baatein... sab kuch bahut khaas lagta hai.”',
+      ];
+      let noteIndex = 0;
+      const featuredNoteText = document.getElementById('featuredNoteText');
+      const noteCounter = document.getElementById('noteCounter');
+      const noteDots = document.getElementById('noteDots');
+
+      function renderNoteDots() {
+        noteDots.innerHTML = '';
+        hinglishNotes.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.ariaLabel = `Go to note ${idx + 1}`;
+          dot.className = `h-2 rounded-full transition-all cursor-pointer ${
+            idx === noteIndex ? 'w-6 bg-gold' : 'w-2 bg-champagne/30 hover:bg-champagne/60'
+          }`;
+          dot.addEventListener('click', () => {
+            noteIndex = idx;
+            renderNote();
+          });
+          noteDots.appendChild(dot);
+        });
+      }
+
+      function renderNote() {
+        featuredNoteText.textContent = hinglishNotes[noteIndex];
+        noteCounter.textContent = `${noteIndex + 1} / ${hinglishNotes.length}`;
+        renderNoteDots();
+      }
+
+      document.getElementById('prevNoteBtn').addEventListener('click', () => {
+        noteIndex = (noteIndex - 1 + hinglishNotes.length) % hinglishNotes.length;
+        renderNote();
+      });
+      document.getElementById('nextNoteBtn').addEventListener('click', () => {
+        noteIndex = (noteIndex + 1) % hinglishNotes.length;
+        renderNote();
+      });
+      renderNote();
+
+      // =========================================================
+      // 5. MINI-GAME 1: CATCH THE STARRY COMPLIMENT
+      // =========================================================
+      const starArena = document.getElementById('starArena');
+      const starArenaHint = document.getElementById('starArenaHint');
+      const startStarGameBtn = document.getElementById('startStarGameBtn');
+      const starScoreBadge = document.getElementById('starScoreBadge');
+      const starComplimentBox = document.getElementById('starComplimentBox');
+
+      const compliments = [
+        '“OGLOO BOOGLO ka drama bhi 10/10 hai.”',
+        '“TUKTUK ke favorite notification ka naam aapko pata hai.”',
+        '“Thoda attitude, bahut zyada pyaara.”',
+        '“2027 mein bhi aapki smile illegal honi chahiye.”',
+        '“Aapke bina group chat thoda boring lagta hai.”',
+        '“OGLOO BOOGLO = instant mood upgrade.”',
+        '“Ek compliment ke badle ek smile toh banti hai.”',
+        '“TUKTUK ka patience sirf aapke liye unlimited hai.”',
+        '“Zyada bhaav mat khao, thoda sa aur dedo.”',
+        '“Champion! 10/10 stars caught for 2027.”',
+      ];
+
+      let starScore = 0;
+      let starGameActive = false;
+      let starSpawnInterval = null;
+
+      function clearArenaStars() {
+        starArena.querySelectorAll('.drifting-star').forEach((el) => el.remove());
+      }
+
+      function spawnDriftingStar() {
+        if (!starGameActive) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'drifting-star absolute text-2xl text-gold hover:scale-125 transition-transform cursor-pointer drop-shadow-[0_0_10px_rgba(227,184,115,0.8)]';
+        btn.textContent = Math.random() > 0.4 ? '★' : '✦';
+
+        const maxX = Math.max(20, starArena.clientWidth - 44);
+        const maxY = Math.max(20, starArena.clientHeight - 44);
+        btn.style.left = `${Math.random() * maxX}px`;
+        btn.style.top = `${Math.random() * maxY}px`;
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!starGameActive) return;
+          starScore = Math.min(10, starScore + 1);
+          starScoreBadge.textContent = `${starScore} / 10`;
+          starComplimentBox.textContent = compliments[starScore - 1] || compliments[0];
+          btn.remove();
+
+          const rect = starArena.getBoundingClientRect();
+          spawnStarBurst(rect.left + btn.offsetLeft + 14, rect.top + btn.offsetTop + 14, 10, false);
+
+          if (starScore >= 10) {
+            starGameActive = false;
+            clearInterval(starSpawnInterval);
+            clearArenaStars();
+            starArenaHint.classList.remove('hidden');
+            startStarGameBtn.textContent = 'Play Again ★';
+            spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26, true);
+          }
+        });
+
+        starArena.appendChild(btn);
+        setTimeout(() => {
+          if (btn.isConnected) btn.remove();
+        }, 2100);
+      }
+
+      startStarGameBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        starScore = 0;
+        starScoreBadge.textContent = '0 / 10';
+        starComplimentBox.textContent = '“Jaldi jaldi stars pakdo OGLOO BOOGLO!”';
+        starGameActive = true;
+        starArenaHint.classList.add('hidden');
+        clearArenaStars();
+        spawnDriftingStar();
+        clearInterval(starSpawnInterval);
+        starSpawnInterval = setInterval(spawnDriftingStar, 650);
+      });
+
+      // =========================================================
+      // 6. MINI-GAME 2: CHEEKY TEASE METER (DODGING "NO")
+      // =========================================================
+      const teaseArena = document.getElementById('teaseArena');
+      const yesBhavBtn = document.getElementById('yesBhavBtn');
+      const noBhavBtn = document.getElementById('noBhavBtn');
+      const teaseMessageBox = document.getElementById('teaseMessageBox');
+
+      const noTeases = [
+        '“Pakka? Ek aur chance le lo!”',
+        '“Arey TUKTUK ka dil mat todo!”',
+        '“Option disabled for OGLOO BOOGLO in 2027.”',
+        '“Nice try, par bhaav toh dena padega.”',
+      ];
+      let noAttempts = 0;
+
+      function dodgeNoButton(e) {
+        e.stopPropagation();
+        const arenaRect = teaseArena.getBoundingClientRect();
+        const btnRect = noBhavBtn.getBoundingClientRect();
+        const maxX = Math.max(8, arenaRect.width - btnRect.width - 12);
+        const maxY = Math.max(8, arenaRect.height - btnRect.height - 12);
+
+        const nextX = Math.random() * maxX;
+        const nextY = Math.random() * maxY;
+
+        noBhavBtn.style.position = 'absolute';
+        noBhavBtn.style.left = `${nextX}px`;
+        noBhavBtn.style.top = `${nextY}px`;
+
+        const scale = Math.max(0.68, 1 - noAttempts * 0.08);
+        noBhavBtn.style.transform = `scale(${scale})`;
+
+        teaseMessageBox.textContent = noTeases[noAttempts % noTeases.length];
+        noAttempts++;
+      }
+
+      noBhavBtn.addEventListener('pointerenter', dodgeNoButton);
+      noBhavBtn.addEventListener('click', dodgeNoButton);
+
+      yesBhavBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        teaseMessageBox.textContent = '“Best decision of 2027! TUKTUK officially impressed.”';
+        const rect = yesBhavBtn.getBoundingClientRect();
+        spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, true);
+      });
+
+      // =========================================================
+      // 7. MINI-GAME 3: SECRET WISH ENVELOPE / SPIN A DARE
+      // =========================================================
+      const spinDareBtn = document.getElementById('spinDareBtn');
+      const envelopeIcon = document.getElementById('envelopeIcon');
+      const dareResultBox = document.getElementById('dareResultBox');
+
+      const dares = [
+        '“Dare: Ek smile bhejni padegi (no excuses).”',
+        '“Dare: No late replies allowed (thoda sa).”',
+        '“Dare: Ek ghazal ya gaana sunana padega.”',
+        '“Dare: TUKTUK ko ek honest 2027 rating do.”',
+        '“Dare: Aaj kam se kam 3 baar zor se hasna hai.”',
+      ];
+      let dareIdx = 0;
+
+      spinDareBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        envelopeIcon.style.transform = 'scale(1.18) rotate(-8deg)';
+        setTimeout(() => {
+          envelopeIcon.textContent = '💌';
+          envelopeIcon.style.transform = 'scale(1) rotate(0deg)';
+        }, 180);
+
+        dareResultBox.textContent = dares[dareIdx % dares.length];
+        dareIdx++;
+        const rect = envelopeIcon.getBoundingClientRect();
+        spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14, false);
+      });
+    })();
+  </script>
+</body>
+</html>
